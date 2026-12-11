@@ -1,0 +1,62 @@
+{
+  "state": {
+    "base_pose_world": {
+      "start": 0,
+      "end": 3
+    },
+    "left_palm_in_base": {
+      "start": 3,
+      "end": 9
+    },
+    "right_palm_in_base": {
+      "start": 9,
+      "end": 15
+    },
+    "left_hand": {
+      "start": 15,
+      "end": 35
+    },
+    "right_hand": {
+      "start": 35,
+      "end": 55
+    }
+  },
+  "action": {
+    "base_pose_world": {
+      "start": 0,
+      "end": 3
+    },
+    "left_palm_in_base": {
+      "start": 3,
+      "end": 9
+    },
+    "right_palm_in_base": {
+      "start": 9,
+      "end": 15
+    },
+    "left_hand": {
+      "start": 15,
+      "end": 35
+    },
+    "right_hand": {
+      "start": 35,
+      "end": 55
+    }
+  },
+  "video": {
+    "cam_head": {
+      "original_key": "observation.images.cam_head"
+    },
+    "cam_left_wrist": {
+      "original_key": "observation.images.cam_left_wrist"
+    },
+    "cam_right_wrist": {
+      "original_key": "observation.images.cam_right_wrist"
+    }
+  },
+  "annotation": {
+    "human.task_description": {
+      "original_key": "task_index"
+    }
+  }
+}
