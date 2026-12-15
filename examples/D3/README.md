@@ -1,10 +1,10 @@
 # D3 上的 GR00T N1.7 微调
 
-本配置按官方[新增机器人指南](../../getting_started/finetune_new_embodiment.md)使用 `NEW_EMBODIMENT`。模型每次接收三路 RGB、当前状态和任务指令，预测 40 Hz 下连续 40 帧的绝对目标。N1.7 原动作头有 132 个通道，前 55 个通道承载 D3 目标，其余通道在训练损失中由官方处理器屏蔽。
+本配置按官方[新增机器人指南](../../getting_started/finetune_new_embodiment.md)使用 `NEW_EMBODIMENT`。模型每次接收三路 RGB、当前状态和任务指令，预测 50 Hz 下连续 50 帧的绝对目标。N1.7 原动作头有 132 个通道，前 55 个通道承载 D3 目标，其余通道在训练损失中由官方处理器屏蔽。
 
 ## 数据
 
-按[官方数据格式](../../getting_started/data_preparation.md)导出 LeRobot v2 数据集。在 Parquet 中，每行的 `observation.state` 和 `action` 都是 55 个 float32。状态写当前实测值，动作写这一控制间隔结束时的目标。这样时间偏移 0 至 39 对应接下来的 40 个控制目标。位置用米，角度用弧度。
+按[官方数据格式](../../getting_started/data_preparation.md)导出 LeRobot v2 数据集。在 Parquet 中，每行的 `observation.state` 和 `action` 都是 55 个 float32。状态写当前实测值，动作写这一控制间隔结束时的目标。这样时间偏移 0 至 49 对应接下来的 50 个控制目标。位置用米，角度用弧度。
 
 | 列（左闭右开） | 状态与动作字段 | 参考系或顺序 |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 | 15–35 | left_hand | D3 机器人配置中 left_hand 组的 20 个关节角 |
 | 35–55 | right_hand | D3 机器人配置中 right_hand 组的 20 个关节角 |
 
-视频键依序为 `observation.images.cam_head`、`observation.images.cam_left_wrist` 和 `observation.images.cam_right_wrist`。用 `task_index` 对应 `meta/tasks.jsonl` 中的指令。数据集应包含 40 Hz 的时间戳和视频，并在 `meta/info.json` 中登记帧率与特征。数据导出时按关节名对齐两手，保存使用的机器人配置。数据目录中的 `meta/modality.json` 使用本目录的模板。
+视频键依序为 `observation.images.cam_head`、`observation.images.cam_left_wrist` 和 `observation.images.cam_right_wrist`。用 `task_index` 对应 `meta/tasks.jsonl` 中的指令。数据集应包含 50 Hz 的时间戳和视频，并在 `meta/info.json` 中登记帧率与特征。数据导出时按关节名对齐两手，保存使用的机器人配置。数据目录中的 `meta/modality.json` 使用本目录的模板。
 
 ## 微调与开环验证
 
@@ -36,12 +36,12 @@ python gr00t/experiment/launch_finetune.py --base-model-path "$BASE" --dataset-p
     --output-dir "$OUT"
 ```
 
-发布权重默认预测 40 帧。D3 的动作窗口与发布权重一致，使用官方微调脚本的默认时域。将 `CHECKPOINT` 设为本轮输出中待评估的 checkpoint 目录，在留出集验证各组的预测曲线。
+N1.7 基础配置默认预测 40 帧。微调入口读取 D3 的 50 个连续标签，将模型和处理器时域同步扩展至 50 帧。位置表容量为 1024，无需裁剪或重复末帧。将 `CHECKPOINT` 设为本轮输出中待评估的 checkpoint 目录，在留出集验证各组的预测曲线。
 
 ```bash
 python gr00t/eval/open_loop_eval.py --dataset-path "$HELD_OUT" \
     --model-path "${CHECKPOINT:?请设置待评估的 checkpoint 目录}" --embodiment-tag NEW_EMBODIMENT \
-    --execution-horizon 40 --traj-ids 0 \
+    --execution-horizon 50 --traj-ids 0 \
     --modality-keys base_pose_world left_palm_in_base right_palm_in_base left_hand right_hand
 ```
 

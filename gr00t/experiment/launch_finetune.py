@@ -73,6 +73,10 @@ if __name__ == "__main__":
         }
     )
     config.load_config_path = None
+    if ft_config.modality_config_path is not None:
+        # Longer custom action windows need matching processor and decoder capacities.
+        actions = config.data.modality_configs[embodiment_tag]["action"]
+        config.model.action_horizon = max(config.model.action_horizon, len(actions.delta_indices))
 
     # overwrite with finetune config supplied by the user
     config.model.tune_llm = ft_config.tune_llm
